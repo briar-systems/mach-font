@@ -1,7 +1,7 @@
 # pure-mach truetype parsing and rasterization
 #
 # the flat public surface. re-exports the parsing and rasterization primitives so
-# a bare `use font;` reaches the whole api as font.read_u16(...), font.tag_eq(...).
+# `use font.lib.font;` reaches the whole api as font.read_u16(...), font.tag_eq(...).
 #
 # scope grows from here: the big-endian reader is the shared foundation the table
 # parsers (glyf, cmap, hmtx, ...) and the rasterizer are built on.
