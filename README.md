@@ -3,11 +3,12 @@
 Pure-[Mach](https://github.com/briar-systems/mach) TrueType parsing and glyph
 rasterization: read a `.ttf`, walk its tables, and rasterize glyphs into
 coverage bitmaps a renderer can pack into an atlas. No C, no FreeType, just
-Mach algorithms over the font's bytes. Project id is `font`, so consumers reach
-everything as `font.*`.
+Mach algorithms over the font's bytes. Project id is `font`, and the flat
+surface is `src/lib/font.mach`, so `use font.lib.font;` binds it as `font` and
+consumers reach everything as `font.*`.
 
 ```mach
-use font;
+use font.lib.font;
 use std.types.result.res;
 use std.types.size.usize;
 
@@ -25,7 +26,8 @@ fun example(data: *u8, len: usize) u16 {
 ```
 
 Consuming projects vendor the library as a normal Mach dependency. There is no
-system link requirement: `mach-font` is pure algorithms and declares no `libs`.
+system link requirement: `mach-font` is pure algorithms and its artifact links
+nothing.
 
 ```sh
 mach dep add . font --git https://github.com/briar-systems/mach-font --ref branch/main
@@ -76,7 +78,7 @@ is host-specific.
 src/
   lib/
     font.mach   library surface and artifact entry: re-exports the public api
-                behind `use font;`
+                behind `use font.lib.font;`
   error.mach    FontError, one case per way an operation can fail
   read.mach     bounds-checked big-endian reads, the shared foundation
   table.mach    sfnt offset table + table directory lookup by tag
