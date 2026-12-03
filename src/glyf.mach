@@ -392,13 +392,14 @@ pub fun point_count(data: *u8, len: usize, goff: usize, num_contours: i16) res[u
 # read one coordinate block of a simple glyph into the points' x or y
 #
 # short and same-or-positive flag bits select how each delta is stored, and the
-# running sum of the deltas is the absolute coordinate.
+# running sum of the deltas is the absolute coordinate. each point's flag byte is
+# read from its y, where extract_simple stashes it until the y pass overwrites it.
 fun read_coords(data: *u8, len: usize, cursor: usize, pts: *Point, np: usize, short_bit: u8, same_bit: u8, is_x: bool) res[usize, FontError] {
     var at:  usize = cursor;
     var acc: i32   = 0;
     var i:   usize = 0;
     for (i < np) {
-        val flag: u8 = pts[i].on_curve;
+        val flag: u8 = pts[i].y::u8;
         if ((flag & short_bit) != 0) {
             val d: res[u8, FontError] = read.read_u8(data, len, at);
             if (sel d.err) { ret res[usize, FontError].err{d.err}; }
@@ -461,14 +462,15 @@ pub fun extract_simple(data: *u8, len: usize, goff: usize, pts: *Point, pts_cap:
     # cursor walks the flags block, then the x block, then the y block in turn.
     var cursor: usize = goff + 10 + nc * 2 + 2 + ins_len.ok::usize;
 
-    # expand the run-length flags, stashing each point's full flag byte in
-    # on_curve for the coordinate passes. it is reduced to the on-curve bit at the end.
+    # expand the run-length flags, stashing each point's full flag byte in its y
+    # for the coordinate passes. the y pass reads it before writing the coordinate.
     i = 0;
     for (i < np) {
         val flag: res[u8, FontError] = read.read_u8(data, len, cursor);
         if (sel flag.err) { ret res[Outline, FontError].err{flag.err}; }
         cursor          = cursor + 1;
-        pts[i].on_curve = flag.ok;
+        pts[i].y        = flag.ok::i16;
+        pts[i].on_curve = (flag.ok & ON_CURVE) != 0;
         i               = i + 1;
 
         if ((flag.ok & REPEAT) != 0) {
@@ -478,7 +480,8 @@ pub fun extract_simple(data: *u8, len: usize, goff: usize, pts: *Point, pts_cap:
             var r: u8 = 0;
             for (r < reps.ok) {
                 if (i < np) {
-                    pts[i].on_curve = flag.ok;
+                    pts[i].y        = flag.ok::i16;
+                    pts[i].on_curve = (flag.ok & ON_CURVE) != 0;
                     i               = i + 1;
                 }
                 r = r + 1;
@@ -490,13 +493,6 @@ pub fun extract_simple(data: *u8, len: usize, goff: usize, pts: *Point, pts_cap:
     if (sel after_x.err) { ret res[Outline, FontError].err{after_x.err}; }
     val after_y: res[usize, FontError] = read_coords(data, len, after_x.ok, pts, np, Y_SHORT, Y_SAME_OR_POS, false);
     if (sel after_y.err) { ret res[Outline, FontError].err{after_y.err}; }
-
-    # reduce the stashed flag bytes to the on-curve bit.
-    i = 0;
-    for (i < np) {
-        pts[i].on_curve = (pts[i].on_curve & ON_CURVE);
-        i               = i + 1;
-    }
 
     ret res[Outline, FontError].ok{Outline{num_contours: nc_raw.ok::u16, num_points: np::u16}};
 }
