@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-03
+
+### Changed
+- font builds with mach 7, and the glyf flag stash no longer packs into the `on_curve` bool, which is `u1` under std 10.
+- The mach 7 import path, `use font.lib.font`, is documented.
+- std is selected by release, `^10.5.0`, and pinned at std 10.5.0, so the release reproduces from its tag.
+- CI and CD run on mach 7.7.0, the oldest compiler std 10.5.0 accepts.
+
 ## [0.10.0] - 2026-10-02
 
 ### Added
