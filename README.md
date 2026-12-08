@@ -30,7 +30,7 @@ system link requirement: `mach-font` is pure algorithms and its artifact links
 nothing.
 
 ```sh
-mach dep add . font --git https://github.com/briar-systems/mach-font --ref branch/main
+mach dep add . font --git https://github.com/briar-systems/mach-font
 ```
 
 ## Scope
