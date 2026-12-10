@@ -511,21 +511,21 @@ var glyph_buf: [64]u8;
 #[testing]
 fun build_triangle() {
     val p: *u8 = ?glyph_buf[0];
-    w16(p, 0, 1); # numberOfContours
-    w16(p, 2, 100); # xMin
-    w16(p, 4, 100); # yMin
-    w16(p, 6, 300); # xMax
-    w16(p, 8, 400); # yMax
-    w16(p, 10, 2); # endPtsOfContours[0] = 2 (3 points)
-    w16(p, 12, 0); # instructionLength
-    glyph_buf[14] = 0x37; # p0: on, x short +, y short +
-    glyph_buf[15] = 0x33; # p1: on, x short +, y same
-    glyph_buf[16] = 0x03; # p2: on, x short -, y i16
-    glyph_buf[17] = 100; # p0 x = +100
-    glyph_buf[18] = 200; # p1 x = +200
-    glyph_buf[19] = 100; # p2 x = -100
-    glyph_buf[20] = 100; # p0 y = +100
-    w16(p, 21, 300); # p2 y = +300 (i16)
+    w16(p, 0, 1);          # numberOfContours
+    w16(p, 2, 100);        # xMin
+    w16(p, 4, 100);        # yMin
+    w16(p, 6, 300);        # xMax
+    w16(p, 8, 400);        # yMax
+    w16(p, 10, 2);         # endPtsOfContours[0] = 2 (3 points)
+    w16(p, 12, 0);         # instructionLength
+    glyph_buf[14] = 0x37;  # p0: on, x short +, y short +
+    glyph_buf[15] = 0x33;  # p1: on, x short +, y same
+    glyph_buf[16] = 0x03;  # p2: on, x short -, y i16
+    glyph_buf[17] = 100;   # p0 x = +100
+    glyph_buf[18] = 200;   # p1 x = +200
+    glyph_buf[19] = 100;   # p2 x = -100
+    glyph_buf[20] = 100;   # p0 y = +100
+    w16(p, 21, 300);       # p2 y = +300 (i16)
 }
 
 #[testing]
@@ -570,7 +570,7 @@ test extract_simple__truncated_coordinates {
 
 test extract_simple__composite_rejected {
     build_triangle();
-    w16(?glyph_buf[0], 0, 0xFFFF); # numberOfContours = -1
+    w16(?glyph_buf[0], 0, 0xFFFF);  # numberOfContours = -1
     val r: res[Outline, FontError] = extract_simple(?glyph_buf[0], 64, 0, ?tri_pts[0], 8, ?tri_ends[0], 4);
     if (!sel r.err)                 { ret 1; }
     if (!sel r.err.composite_glyph) { ret 2; }
@@ -665,7 +665,7 @@ fun build_component(flags: u16, glyph: u16, arg1: u16, arg2: u16) {
 
 test read_component__transforms {
     build_component(ARGS_ARE_XY_VALUES | WE_HAVE_A_SCALE, 7, 30, 40);
-    w16(?comp_buf[0], 8, 0x2000); # F2Dot14 0.5
+    w16(?comp_buf[0], 8, 0x2000);  # F2Dot14 0.5
     var c: Component = component_or_zero(read_component(?comp_buf[0], 32, 0));
     if (c.next != 10 || c.glyph != 7)                                 { ret 1; }
     if (c.m.a != 0.5 || c.m.b != 0.0 || c.m.c != 0.0 || c.m.d != 0.5) { ret 2; }
@@ -673,17 +673,17 @@ test read_component__transforms {
     if (c.m.dx != 30.0 || c.m.dy != 40.0) { ret 3; }
 
     build_component(ARGS_ARE_XY_VALUES | WE_HAVE_AN_X_AND_Y_SCALE, 7, 0, 0);
-    w16(?comp_buf[0], 8, 0x2000); # x scale 0.5
-    w16(?comp_buf[0], 10, 0xC000); # y scale -1.0
+    w16(?comp_buf[0], 8, 0x2000);   # x scale 0.5
+    w16(?comp_buf[0], 10, 0xC000);  # y scale -1.0
     c = component_or_zero(read_component(?comp_buf[0], 32, 0));
     if (c.next != 12)                                                  { ret 4; }
     if (c.m.a != 0.5 || c.m.b != 0.0 || c.m.c != 0.0 || c.m.d != -1.0) { ret 5; }
 
     build_component(ARGS_ARE_XY_VALUES | WE_HAVE_A_TWO_BY_TWO, 7, 0, 0);
-    w16(?comp_buf[0], 8, 0x4000); # a = 1.0
-    w16(?comp_buf[0], 10, 0x1000); # b = 0.25
-    w16(?comp_buf[0], 12, 0xE000); # c = -0.5
-    w16(?comp_buf[0], 14, 0x2000); # d = 0.5
+    w16(?comp_buf[0], 8, 0x4000);   # a = 1.0
+    w16(?comp_buf[0], 10, 0x1000);  # b = 0.25
+    w16(?comp_buf[0], 12, 0xE000);  # c = -0.5
+    w16(?comp_buf[0], 14, 0x2000);  # d = 0.5
     c = component_or_zero(read_component(?comp_buf[0], 32, 0));
     if (c.next != 16)                                                   { ret 6; }
     if (c.m.a != 1.0 || c.m.b != 0.25 || c.m.c != -0.5 || c.m.d != 0.5) { ret 7; }
@@ -694,8 +694,8 @@ test read_component__byte_args_signed {
     val p: *u8 = ?comp_buf[0];
     w16(p, 0, ARGS_ARE_XY_VALUES);
     w16(p, 2, 7);
-    comp_buf[4] = 0xF6; # -10
-    comp_buf[5] = 0x14; # +20
+    comp_buf[4] = 0xF6;  # -10
+    comp_buf[5] = 0x14;  # +20
     var c: Component = component_or_zero(read_component(p, 32, 0));
     if (c.next != 6)                       { ret 1; }
     if (c.m.dx != -10.0 || c.m.dy != 20.0) { ret 1; }
@@ -715,7 +715,7 @@ test read_component__point_indices_unscaled {
 test read_component__scaled_offset_and_rounding {
     # a scaled offset passes through the 2x2, putting it on a half unit
     build_component(ARGS_ARE_XY_VALUES | WE_HAVE_A_SCALE | SCALED_COMPONENT_OFFSET, 7, 25, 0xFFF7);
-    w16(?comp_buf[0], 8, 0x2000); # 0.5
+    w16(?comp_buf[0], 8, 0x2000);  # 0.5
     var c: Component = component_or_zero(read_component(?comp_buf[0], 32, 0));
     if (c.m.dx != 12.5 || c.m.dy != -4.5) { ret 1; }
 

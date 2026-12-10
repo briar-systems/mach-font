@@ -101,7 +101,7 @@ test parse_os2__fields_by_version {
     w16(?os2_buf[0], 6, 5);
     w16(?os2_buf[0], 8, 8);
     w16(?os2_buf[0], 68, 1500);
-    w16(?os2_buf[0], 70, 0xFE0C); # -500
+    w16(?os2_buf[0], 70, 0xFE0C);  # -500
     w16(?os2_buf[0], 72, 90);
     w16(?os2_buf[0], 74, 1800);
     w16(?os2_buf[0], 76, 600);

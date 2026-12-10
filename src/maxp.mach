@@ -92,12 +92,12 @@ var maxp_buf: [14]u8;
 fun build_maxp() {
     val p: *u8 = ?maxp_buf[0];
     w16(p, 0, 0x0001);
-    w16(p, 2, 0x0000); # version 1.0
-    w16(p, 4, 300); # numGlyphs
-    w16(p, 6, 120); # maxPoints
-    w16(p, 8, 8); # maxContours
-    w16(p, 10, 240); # maxCompositePoints
-    w16(p, 12, 16); # maxCompositeContours
+    w16(p, 2, 0x0000);  # version 1.0
+    w16(p, 4, 300);     # numGlyphs
+    w16(p, 6, 120);     # maxPoints
+    w16(p, 8, 8);       # maxContours
+    w16(p, 10, 240);    # maxCompositePoints
+    w16(p, 12, 16);     # maxCompositeContours
 }
 
 test storage_maxima__version_1 {
@@ -113,7 +113,7 @@ test storage_maxima__version_1 {
 test storage_maxima__version_0_5 {
     build_maxp();
     w16(?maxp_buf[0], 0, 0x0000);
-    w16(?maxp_buf[0], 2, 0x5000); # version 0.5
+    w16(?maxp_buf[0], 2, 0x5000);  # version 0.5
     val r: res[opt[Maxima], FontError] = storage_maxima(?maxp_buf[0], 14, 0);
     if (!sel r.ok)      { ret 1; }
     if (!sel r.ok.none) { ret 2; }

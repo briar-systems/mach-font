@@ -128,20 +128,20 @@ fun build_name() {
     val p: *u8 = ?name_buf[0];
     w16(p, 0, 0);
     w16(p, 2, 3);
-    w16(p, 4, 42); # string store after 3 records
-    w16(p, 6, 1); # macintosh roman, id 6
+    w16(p, 4, 42);  # string store after 3 records
+    w16(p, 6, 1);   # macintosh roman, id 6
     w16(p, 8, 0);
     w16(p, 10, 0);
     w16(p, 12, 6);
     w16(p, 14, 3);
     w16(p, 16, 0);
-    w16(p, 18, 3); # windows unicode, id 1
+    w16(p, 18, 3);  # windows unicode, id 1
     w16(p, 20, 1);
     w16(p, 22, 0x409);
     w16(p, 24, 1);
     w16(p, 26, 2);
     w16(p, 28, 0);
-    w16(p, 30, 3); # windows unicode, id 6
+    w16(p, 30, 3);  # windows unicode, id 6
     w16(p, 32, 1);
     w16(p, 34, 0x409);
     w16(p, 36, 6);

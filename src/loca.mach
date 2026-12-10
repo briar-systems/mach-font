@@ -96,9 +96,9 @@ fun is_range(r: res[GlyphRange, FontError], start: u32, end: u32) bool {
 test glyph_range__short_format {
     # entries for 3 glyphs + terminator: 0, 6, 6, 20 (stored halved)
     w16(?loca_buf[0], 0, 0);
-    w16(?loca_buf[0], 2, 3); # 6 / 2
-    w16(?loca_buf[0], 4, 3); # 6 / 2 -> glyph 1 empty
-    w16(?loca_buf[0], 6, 10); # 20 / 2
+    w16(?loca_buf[0], 2, 3);   # 6 / 2
+    w16(?loca_buf[0], 4, 3);   # 6 / 2 -> glyph 1 empty
+    w16(?loca_buf[0], 6, 10);  # 20 / 2
     if (!is_range(glyph_range(?loca_buf[0], 8, 0, 0, 0), 0, 6)) { ret 1; }
     val empty: res[GlyphRange, FontError] = glyph_range(?loca_buf[0], 8, 0, 0, 1);
     if (!sel empty.ok)                                           { ret 2; }

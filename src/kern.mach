@@ -153,18 +153,18 @@ var kern_buf: [64]u8;
 #[testing]
 fun build_kern() {
     val p: *u8 = ?kern_buf[0];
-    w16(p, 0, 0); # version
-    w16(p, 2, 1); # nTables
-    w16(p, 4, 0); # subtable version
-    w16(p, 6, 38); # subtable length: 6 header + 8 + 4 pairs * 6
-    w16(p, 8, 0x0001); # coverage: format 0, horizontal
-    w16(p, 10, 4); # nPairs
+    w16(p, 0, 0);       # version
+    w16(p, 2, 1);       # nTables
+    w16(p, 4, 0);       # subtable version
+    w16(p, 6, 38);      # subtable length: 6 header + 8 + 4 pairs * 6
+    w16(p, 8, 0x0001);  # coverage: format 0, horizontal
+    w16(p, 10, 4);      # nPairs
     # searchRange / entrySelector / rangeShift are written but never trusted
     w16(p, 12, 12);
     # pairs sorted by (left << 16) | right
-    pair(p, 0, 1, 2, 0xFFB0); # -80
+    pair(p, 0, 1, 2, 0xFFB0);  # -80
     pair(p, 1, 1, 9, 25);
-    pair(p, 2, 3, 4, 0xFFCE); # -50
+    pair(p, 2, 3, 4, 0xFFCE);  # -50
     pair(p, 3, 7, 1, 100);
 }
 
@@ -215,20 +215,20 @@ test lookup__unkerned_pair_yields_zero {
 
 test select_subtable__unusable_skipped {
     build_kern();
-    w16(?kern_buf[0], 8, 0x0000); # format 0, vertical
+    w16(?kern_buf[0], 8, 0x0000);  # format 0, vertical
     if (!none_usable()) { ret 1; }
-    w16(?kern_buf[0], 8, 0x0005); # format 0, horizontal, cross-stream
+    w16(?kern_buf[0], 8, 0x0005);  # format 0, horizontal, cross-stream
     if (!none_usable()) { ret 2; }
-    w16(?kern_buf[0], 8, 0x0003); # format 0, horizontal, minimum values
+    w16(?kern_buf[0], 8, 0x0003);  # format 0, horizontal, minimum values
     if (!none_usable()) { ret 3; }
-    w16(?kern_buf[0], 8, 0x0201); # format 2, horizontal
+    w16(?kern_buf[0], 8, 0x0201);  # format 2, horizontal
     if (!none_usable()) { ret 4; }
     ret 0;
 }
 
 test select_subtable__apple_version {
     build_kern();
-    w16(?kern_buf[0], 0, 1); # 0x0001 opens apple's 0x00010000 version
+    w16(?kern_buf[0], 0, 1);  # 0x0001 opens apple's 0x00010000 version
     val r: res[Pairs, FontError] = select_subtable(?kern_buf[0], 64, 0);
     if (!sel r.err)              { ret 1; }
     if (!sel r.err.kern_version) { ret 2; }
@@ -238,7 +238,7 @@ test select_subtable__apple_version {
 
 test select_subtable__pairs_past_buffer {
     build_kern();
-    w16(?kern_buf[0], 10, 1000); # nPairs far beyond the buffer
+    w16(?kern_buf[0], 10, 1000);  # nPairs far beyond the buffer
     val r: res[Pairs, FontError] = select_subtable(?kern_buf[0], 64, 0);
     if (!sel r.err)            { ret 1; }
     if (!sel r.err.truncated)  { ret 2; }
@@ -248,9 +248,9 @@ test select_subtable__pairs_past_buffer {
 
 test select_subtable__short_subtable_length {
     build_kern();
-    w16(?kern_buf[0], 2, 2); # nTables = 2
-    w16(?kern_buf[0], 8, 0x0000); # first subtable is vertical, so the walk steps past it
-    w16(?kern_buf[0], 6, 4); # ... by a length that cannot hold its header
+    w16(?kern_buf[0], 2, 2);       # nTables = 2
+    w16(?kern_buf[0], 8, 0x0000);  # first subtable is vertical, so the walk steps past it
+    w16(?kern_buf[0], 6, 4);       # ... by a length that cannot hold its header
     val r: res[Pairs, FontError] = select_subtable(?kern_buf[0], 64, 0);
     if (!sel r.err)                      { ret 1; }
     if (!sel r.err.kern_subtable_length) { ret 2; }
@@ -260,17 +260,17 @@ test select_subtable__short_subtable_length {
 
 test select_subtable__second_subtable {
     build_kern();
-    w16(?kern_buf[0], 2, 2); # nTables = 2
-    w16(?kern_buf[0], 8, 0x0000); # first subtable is vertical
-    w16(?kern_buf[0], 6, 14); # ... and holds no pairs
+    w16(?kern_buf[0], 2, 2);       # nTables = 2
+    w16(?kern_buf[0], 8, 0x0000);  # first subtable is vertical
+    w16(?kern_buf[0], 6, 14);      # ... and holds no pairs
     # a second horizontal format-0 subtable follows it at offset 18
-    w16(?kern_buf[0], 18, 0); # version
-    w16(?kern_buf[0], 20, 20); # length: 6 + 8 + 1 pair * 6
-    w16(?kern_buf[0], 22, 0x0001); # coverage
-    w16(?kern_buf[0], 24, 1); # nPairs
-    w16(?kern_buf[0], 32, 5); # left
-    w16(?kern_buf[0], 34, 6); # right
-    w16(?kern_buf[0], 36, 0xFFEC); # -20
+    w16(?kern_buf[0], 18, 0);       # version
+    w16(?kern_buf[0], 20, 20);      # length: 6 + 8 + 1 pair * 6
+    w16(?kern_buf[0], 22, 0x0001);  # coverage
+    w16(?kern_buf[0], 24, 1);       # nPairs
+    w16(?kern_buf[0], 32, 5);       # left
+    w16(?kern_buf[0], 34, 6);       # right
+    w16(?kern_buf[0], 36, 0xFFEC);  # -20
     val p: Pairs = selected();
     if (p.offset != 32 || p.count != 1)                 { ret 1; }
     if (!kerns(lookup(?kern_buf[0], 64, p, 5, 6), -20)) { ret 2; }

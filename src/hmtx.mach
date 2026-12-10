@@ -67,12 +67,12 @@ var hmtx_buf: [12]u8;
 
 #[testing]
 fun build_hmtx() {
-    w16(?hmtx_buf[0], 0, 600); # glyph 0 advance
-    w16(?hmtx_buf[0], 2, 30); # glyph 0 lsb
-    w16(?hmtx_buf[0], 4, 700); # glyph 1 advance
-    w16(?hmtx_buf[0], 6, 0xFFF6); # glyph 1 lsb = -10
-    w16(?hmtx_buf[0], 8, 50); # glyph 2 lsb
-    w16(?hmtx_buf[0], 10, 60); # glyph 3 lsb
+    w16(?hmtx_buf[0], 0, 600);     # glyph 0 advance
+    w16(?hmtx_buf[0], 2, 30);      # glyph 0 lsb
+    w16(?hmtx_buf[0], 4, 700);     # glyph 1 advance
+    w16(?hmtx_buf[0], 6, 0xFFF6);  # glyph 1 lsb = -10
+    w16(?hmtx_buf[0], 8, 50);      # glyph 2 lsb
+    w16(?hmtx_buf[0], 10, 60);     # glyph 3 lsb
 }
 
 test metrics__long_metric {
