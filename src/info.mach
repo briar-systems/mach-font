@@ -499,8 +499,8 @@ var font_buf: [320]u8;
 fun build_font() {
     val p: *u8 = ?font_buf[0];
 
-    w32(p, 0, 0x00010000); # sfnt version
-    w16(p, 4, 7); # numTables
+    w32(p, 0, 0x00010000);  # sfnt version
+    w16(p, 4, 7);           # numTables
     w16(p, 6, 0);
     w16(p, 8, 0);
     w16(p, 10, 0);
@@ -533,44 +533,44 @@ fun build_font() {
     font_buf[124 + 13] = 0x0F;
     font_buf[124 + 14] = 0x3C;
     font_buf[124 + 15] = 0xF5;
-    w16(p, 124 + 18, 1000); # units_per_em
-    w16(p, 124 + 50, 0); # index_to_loc_format = short
+    w16(p, 124 + 18, 1000);  # units_per_em
+    w16(p, 124 + 50, 0);     # index_to_loc_format = short
 
     # maxp @178
     w32(p, 178, 0x00010000);
-    w16(p, 178 + 4, 2); # numGlyphs
+    w16(p, 178 + 4, 2);  # numGlyphs
 
     # hhea @184
-    w16(p, 184 + 4, 800); # ascent
-    w16(p, 184 + 6, 0xFF38); # descent = -200
-    w16(p, 184 + 34, 2); # num_h_metrics
+    w16(p, 184 + 4, 800);     # ascent
+    w16(p, 184 + 6, 0xFF38);  # descent = -200
+    w16(p, 184 + 34, 2);      # num_h_metrics
 
     # hmtx @220: 2 long metrics
-    w16(p, 220 + 0, 500); # glyph 0 advance
-    w16(p, 220 + 2, 0); # glyph 0 lsb
-    w16(p, 220 + 4, 650); # glyph 1 advance
-    w16(p, 220 + 6, 40); # glyph 1 lsb
+    w16(p, 220 + 0, 500);  # glyph 0 advance
+    w16(p, 220 + 2, 0);    # glyph 0 lsb
+    w16(p, 220 + 4, 650);  # glyph 1 advance
+    w16(p, 220 + 6, 40);   # glyph 1 lsb
 
     # cmap @228
-    w16(p, 228 + 0, 0); # version
-    w16(p, 228 + 2, 1); # numTables
-    w16(p, 228 + 4, 3); # platformID = windows
-    w16(p, 228 + 6, 1); # encodingID = BMP unicode
-    w32(p, 228 + 8, 12); # subtable offset (relative to cmap)
+    w16(p, 228 + 0, 0);   # version
+    w16(p, 228 + 2, 1);   # numTables
+    w16(p, 228 + 4, 3);   # platformID = windows
+    w16(p, 228 + 6, 1);   # encodingID = BMP unicode
+    w32(p, 228 + 8, 12);  # subtable offset (relative to cmap)
     # format 4 subtable @240: 'A' -> glyph 1
-    w16(p, 240 + 0, 4); # format
-    w16(p, 240 + 2, 32); # length
-    w16(p, 240 + 4, 0); # language
-    w16(p, 240 + 6, 4); # segCountX2 (2 segments)
-    w16(p, 254, 0x41); # endCode[0]
-    w16(p, 256, 0xFFFF); # endCode[1]
-    w16(p, 258, 0); # reservedPad
-    w16(p, 260, 0x41); # startCode[0]
-    w16(p, 262, 0xFFFF); # startCode[1]
-    w16(p, 264, 0xFFC0); # idDelta[0] = -64: 'A'(0x41) -> 1
-    w16(p, 266, 1); # idDelta[1]
-    w16(p, 268, 0); # idRangeOffset[0]
-    w16(p, 270, 0); # idRangeOffset[1]
+    w16(p, 240 + 0, 4);   # format
+    w16(p, 240 + 2, 32);  # length
+    w16(p, 240 + 4, 0);   # language
+    w16(p, 240 + 6, 4);   # segCountX2 (2 segments)
+    w16(p, 254, 0x41);    # endCode[0]
+    w16(p, 256, 0xFFFF);  # endCode[1]
+    w16(p, 258, 0);       # reservedPad
+    w16(p, 260, 0x41);    # startCode[0]
+    w16(p, 262, 0xFFFF);  # startCode[1]
+    w16(p, 264, 0xFFC0);  # idDelta[0] = -64: 'A'(0x41) -> 1
+    w16(p, 266, 1);       # idDelta[1]
+    w16(p, 268, 0);       # idRangeOffset[0]
+    w16(p, 270, 0);       # idRangeOffset[1]
 
     # loca @272: short offsets (halved). glyph 0 empty, glyph 1 = [0, 24)
     w16(p, 272, 0);
@@ -578,21 +578,21 @@ fun build_font() {
     w16(p, 276, 12);
 
     # glyf @278: glyph 1 is a triangle (100,100), (300,100), (200,400)
-    w16(p, 278, 1); # numberOfContours
-    w16(p, 280, 100); # xMin
-    w16(p, 282, 100); # yMin
-    w16(p, 284, 300); # xMax
-    w16(p, 286, 400); # yMax
-    w16(p, 288, 2); # endPtsOfContours[0]
-    w16(p, 290, 0); # instructionLength
-    font_buf[292] = 0x37; # p0: on, x short +, y short +
-    font_buf[293] = 0x33; # p1: on, x short +, y same
-    font_buf[294] = 0x03; # p2: on, x short -, y i16
-    font_buf[295] = 100; # p0 x = +100
-    font_buf[296] = 200; # p1 x = +200
-    font_buf[297] = 100; # p2 x = -100
-    font_buf[298] = 100; # p0 y = +100
-    w16(p, 299, 300); # p2 y = +300 (i16)
+    w16(p, 278, 1);        # numberOfContours
+    w16(p, 280, 100);      # xMin
+    w16(p, 282, 100);      # yMin
+    w16(p, 284, 300);      # xMax
+    w16(p, 286, 400);      # yMax
+    w16(p, 288, 2);        # endPtsOfContours[0]
+    w16(p, 290, 0);        # instructionLength
+    font_buf[292] = 0x37;  # p0: on, x short +, y short +
+    font_buf[293] = 0x33;  # p1: on, x short +, y same
+    font_buf[294] = 0x03;  # p2: on, x short -, y i16
+    font_buf[295] = 100;   # p0 x = +100
+    font_buf[296] = 200;   # p1 x = +200
+    font_buf[297] = 100;   # p2 x = -100
+    font_buf[298] = 100;   # p0 y = +100
+    w16(p, 299, 300);      # p2 y = +300 (i16)
 }
 
 #[testing]
@@ -782,17 +782,17 @@ fun rect_glyph(p: *u8, at: usize, x0: i16, y0: i16, x1: i16, y1: i16) {
     w16(p, at + 4, y0:~u16);
     w16(p, at + 6, x1:~u16);
     w16(p, at + 8, y1:~u16);
-    w16(p, at + 10, 3); # endPtsOfContours[0]
-    w16(p, at + 12, 0); # instructionLength
-    p[at + 14] = 0x01; # every point on-curve with i16 deltas
+    w16(p, at + 10, 3);  # endPtsOfContours[0]
+    w16(p, at + 12, 0);  # instructionLength
+    p[at + 14] = 0x01;   # every point on-curve with i16 deltas
     p[at + 15] = 0x01;
     p[at + 16] = 0x01;
     p[at + 17] = 0x01;
-    w16(p, at + 18, x0:~u16); # x deltas, walking the rectangle
+    w16(p, at + 18, x0:~u16);  # x deltas, walking the rectangle
     w16(p, at + 20, (x1 - x0):~u16);
     w16(p, at + 22, 0);
     w16(p, at + 24, (x0 - x1):~u16);
-    w16(p, at + 26, y1:~u16); # y deltas
+    w16(p, at + 26, y1:~u16);  # y deltas
     w16(p, at + 28, 0);
     w16(p, at + 30, (y0 - y1):~u16);
     w16(p, at + 32, 0);
@@ -803,7 +803,7 @@ fun build_dejavu() {
     val p: *u8 = ?dv_buf[0];
 
     w32(p, 0, 0x00010000);
-    w16(p, 4, 7); # numTables
+    w16(p, 4, 7);  # numTables
 
     tag(p, 12, 'g', 'l', 'y', 'f');
     w32(p, 20, 308);
@@ -832,21 +832,21 @@ fun build_dejavu() {
     dv_buf[124 + 13] = 0x0F;
     dv_buf[124 + 14] = 0x3C;
     dv_buf[124 + 15] = 0xF5;
-    w16(p, 124 + 18, 2048); # units_per_em
-    w16(p, 124 + 50, 0); # index_to_loc_format = short
+    w16(p, 124 + 18, 2048);  # units_per_em
+    w16(p, 124 + 50, 0);     # index_to_loc_format = short
 
     # maxp @178
     w32(p, 178, 0x00010000);
-    w16(p, 178 + 4, 6); # numGlyphs
-    w16(p, 178 + 6, 4); # maxPoints
-    w16(p, 178 + 8, 1); # maxContours
-    w16(p, 178 + 10, 12); # maxCompositePoints
-    w16(p, 178 + 12, 3); # maxCompositeContours
+    w16(p, 178 + 4, 6);    # numGlyphs
+    w16(p, 178 + 6, 4);    # maxPoints
+    w16(p, 178 + 8, 1);    # maxContours
+    w16(p, 178 + 10, 12);  # maxCompositePoints
+    w16(p, 178 + 12, 3);   # maxCompositeContours
 
     # hhea @192
-    w16(p, 192 + 4, 1901); # ascent
-    w16(p, 192 + 6, 0xFE1D); # descent = -483
-    w16(p, 192 + 34, 6); # num_h_metrics
+    w16(p, 192 + 4, 1901);    # ascent
+    w16(p, 192 + 6, 0xFE1D);  # descent = -483
+    w16(p, 192 + 34, 6);      # num_h_metrics
 
     # hmtx @228: only glyph 3 carries dejavu's own advance and bearing
     w16(p, 228 + 0, 1024);
@@ -865,67 +865,67 @@ fun build_dejavu() {
     # loca @252: short offsets, halved. glyph 0 is empty
     w16(p, 252, 0);
     w16(p, 254, 0);
-    w16(p, 256, 17); # 34
-    w16(p, 258, 34); # 68
-    w16(p, 260, 46); # 92
-    w16(p, 262, 63); # 126
-    w16(p, 264, 75); # 150
+    w16(p, 256, 17);  # 34
+    w16(p, 258, 34);  # 68
+    w16(p, 260, 46);  # 92
+    w16(p, 262, 63);  # 126
+    w16(p, 264, 75);  # 150
 
     # kern @266: one horizontal format-0 subtable of four real dejavu pairs
-    w16(p, 266, 0); # version
-    w16(p, 268, 1); # nTables
-    w16(p, 270, 0); # subtable version
-    w16(p, 272, 38); # subtable length
-    w16(p, 274, 0x0001); # coverage: format 0, horizontal
-    w16(p, 276, 4); # nPairs
-    w16(p, 278, 24); # searchRange
-    w16(p, 280, 2); # entrySelector
-    w16(p, 282, 0); # rangeShift
+    w16(p, 266, 0);       # version
+    w16(p, 268, 1);       # nTables
+    w16(p, 270, 0);       # subtable version
+    w16(p, 272, 38);      # subtable length
+    w16(p, 274, 0x0001);  # coverage: format 0, horizontal
+    w16(p, 276, 4);       # nPairs
+    w16(p, 278, 24);      # searchRange
+    w16(p, 280, 2);       # entrySelector
+    w16(p, 282, 0);       # rangeShift
     w16(p, 284, 16);
     w16(p, 286, 36);
-    w16(p, 288, 0xFFD3); # hyphen, A: -45
+    w16(p, 288, 0xFFD3);  # hyphen, A: -45
     w16(p, 290, 134);
     w16(p, 292, 90);
-    w16(p, 294, 0xFFAD); # Adieresis, w: -83
+    w16(p, 294, 0xFFAD);  # Adieresis, w: -83
     w16(p, 296, 134);
     w16(p, 298, 92);
-    w16(p, 300, 0xFF75); # Adieresis, y: -139
+    w16(p, 300, 0xFF75);  # Adieresis, y: -139
     w16(p, 302, 134);
     w16(p, 304, 109);
-    w16(p, 306, 0xFFB7); # Adieresis, guillemotleft: -73
+    w16(p, 306, 0xFFB7);  # Adieresis, guillemotleft: -73
 
     # glyf @308
-    rect_glyph(p, 308, -606, -375, -422, -141); # glyph 1: dotbelowcomb
-    rect_glyph(p, 342, 193, 0, 377, 1556); # glyph 2: l
-    rect_glyph(p, 400, 213, 1378, 811, 1526); # glyph 4: macron
+    rect_glyph(p, 308, -606, -375, -422, -141);  # glyph 1: dotbelowcomb
+    rect_glyph(p, 342, 193, 0, 377, 1556);       # glyph 2: l
+    rect_glyph(p, 400, 213, 1378, 811, 1526);    # glyph 4: macron
 
     # glyph 3 @376: composite of dotbelowcomb and l
-    w16(p, 376, 0xFFFF); # numberOfContours = -1
-    w16(p, 378, 201); # xMin
-    w16(p, 380, 0xFE89); # yMin = -375
-    w16(p, 382, 388); # xMax
-    w16(p, 384, 1556); # yMax
-    w16(p, 386, 0x1027); # words, xy values, round to grid, more, unscaled offset
-    w16(p, 388, 1); # component glyph
-    w16(p, 390, 807); # x offset
-    w16(p, 392, 0); # y offset
-    w16(p, 394, 0x1006); # bytes, xy values, round to grid, unscaled offset
-    w16(p, 396, 2); # component glyph
-    dv_buf[398] = 11; # x offset
-    dv_buf[399] = 0; # y offset
+    w16(p, 376, 0xFFFF);  # numberOfContours = -1
+    w16(p, 378, 201);     # xMin
+    w16(p, 380, 0xFE89);  # yMin = -375
+    w16(p, 382, 388);     # xMax
+    w16(p, 384, 1556);    # yMax
+    w16(p, 386, 0x1027);  # words, xy values, round to grid, more, unscaled offset
+    w16(p, 388, 1);       # component glyph
+    w16(p, 390, 807);     # x offset
+    w16(p, 392, 0);       # y offset
+    w16(p, 394, 0x1006);  # bytes, xy values, round to grid, unscaled offset
+    w16(p, 396, 2);       # component glyph
+    dv_buf[398] = 11;     # x offset
+    dv_buf[399] = 0;      # y offset
 
     # glyph 5 @434: composite of macron and the composite glyph 3
     w16(p, 434, 0xFFFF);
-    w16(p, 436, 0xFFFD); # xMin = -3
-    w16(p, 438, 0xFE89); # yMin = -375
-    w16(p, 440, 595); # xMax
-    w16(p, 442, 1841); # yMax
+    w16(p, 436, 0xFFFD);  # xMin = -3
+    w16(p, 438, 0xFE89);  # yMin = -375
+    w16(p, 440, 595);     # xMax
+    w16(p, 442, 1841);    # yMax
     w16(p, 444, 0x1027);
-    w16(p, 446, 4); # component glyph: macron
-    w16(p, 448, 0xFF28); # x offset = -216
-    w16(p, 450, 315); # y offset
+    w16(p, 446, 4);       # component glyph: macron
+    w16(p, 448, 0xFF28);  # x offset = -216
+    w16(p, 450, 315);     # y offset
     w16(p, 452, 0x1006);
-    w16(p, 454, 3); # component glyph: the composite
+    w16(p, 454, 3);  # component glyph: the composite
     dv_buf[456] = 0;
     dv_buf[457] = 0;
 }
@@ -1002,10 +1002,10 @@ test render_glyph__composite {
         i          = i + 1;
     }
     # a stale box: the composite claims it sits far away from where its components land
-    w16(?dv_buf[0], DV_G3 + 2, 0xFC18); # xMin = -1000
-    w16(?dv_buf[0], DV_G3 + 4, 0xFC18); # yMin = -1000
-    w16(?dv_buf[0], DV_G3 + 6, 0xFC18); # xMax = -1000
-    w16(?dv_buf[0], DV_G3 + 8, 0xFC18); # yMax = -1000
+    w16(?dv_buf[0], DV_G3 + 2, 0xFC18);  # xMin = -1000
+    w16(?dv_buf[0], DV_G3 + 4, 0xFC18);  # yMin = -1000
+    w16(?dv_buf[0], DV_G3 + 6, 0xFC18);  # xMax = -1000
+    w16(?dv_buf[0], DV_G3 + 8, 0xFC18);  # yMax = -1000
     if (!boxed(glyph_info(?f, 3, ?dv_pts[0], 16, ?dv_ends[0], 4), 201, -375, 388, 1556))                           { ret 6; }
     if (!done(render_glyph(?f, 3, 0.01035, ?dv_pts[0], 16, ?dv_ends[0], 4, ?dv_edges[0], 128, ?dv_bmp[0], 4, 20))) { ret 7; }
     i = 0;

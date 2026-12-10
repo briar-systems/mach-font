@@ -62,11 +62,11 @@ fun w16(buf: *u8, off: usize, v: u16) {
 var hhea_buf: [36]u8;
 
 test parse_hhea__fields {
-    w16(?hhea_buf[0], 4, 0x0708); # ascent = 1800
-    w16(?hhea_buf[0], 6, 0xFE0C); # descent = -500
-    w16(?hhea_buf[0], 8, 90); # line_gap
-    w16(?hhea_buf[0], 10, 2100); # advance_width_max
-    w16(?hhea_buf[0], 34, 42); # num_h_metrics
+    w16(?hhea_buf[0], 4, 0x0708);  # ascent = 1800
+    w16(?hhea_buf[0], 6, 0xFE0C);  # descent = -500
+    w16(?hhea_buf[0], 8, 90);      # line_gap
+    w16(?hhea_buf[0], 10, 2100);   # advance_width_max
+    w16(?hhea_buf[0], 34, 42);     # num_h_metrics
     val r: res[Hhea, FontError] = parse_hhea(?hhea_buf[0], 36, 0);
     if (!sel r.ok)                      { ret 1; }
     if (r.ok.ascent != 1800)            { ret 2; }
